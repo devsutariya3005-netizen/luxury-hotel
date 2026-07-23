@@ -442,11 +442,167 @@
             color: var(--text-sub);
         }
 
+        .menu-action {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
         .menu-item-price {
             color: var(--gold-bright);
             font-weight: 800;
             font-size: 17px;
-            margin-left: 15px;
+        }
+
+        .add-cart-btn {
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .add-cart-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 12px var(--gold);
+        }
+
+        /* Floating Food Order Cart Bar & Drawer */
+        .cart-floating-btn {
+            position: fixed;
+            bottom: 35px;
+            right: 35px;
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+            color: #000;
+            padding: 16px 26px;
+            border-radius: 50px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(243, 202, 82, 0.6);
+            cursor: pointer;
+            z-index: 1500;
+            transition: 0.3s;
+            border: 2px solid #fff;
+        }
+
+        .cart-floating-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .cart-badge {
+            background: #000;
+            color: var(--gold-bright);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 420px;
+            height: 100vh;
+            background: #0a0a0f;
+            border-left: 2px solid var(--gold);
+            z-index: 2500;
+            transition: 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: -20px 0 50px rgba(0, 0, 0, 0.9);
+        }
+
+        .cart-drawer.open {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 18px;
+        }
+
+        .cart-header h3 {
+            color: var(--gold);
+            font-size: 22px;
+        }
+
+        .close-cart-btn {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .cart-items-list {
+            flex: 1;
+            overflow-y: auto;
+            margin: 20px 0;
+            padding-right: 5px;
+        }
+
+        .cart-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(243, 202, 82, 0.2);
+        }
+
+        .cart-item-title {
+            font-size: 14px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .cart-item-price {
+            font-size: 13px;
+            color: var(--gold-bright);
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            background: var(--gold);
+            color: #000;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            border-top: 1px solid var(--card-border);
+            padding-top: 20px;
+        }
+
+        .cart-total-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
         }
 
         /* Booking Section - NAME & PHONE ON TOP */
@@ -566,7 +722,7 @@
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 2000;
+            z-index: 3000;
         }
 
         .modal-card {
@@ -658,6 +814,10 @@
             nav ul {
                 display: none;
             }
+
+            .cart-drawer {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -670,6 +830,51 @@
     <!-- Glowing Custom Cursor -->
     <div class="cursor-glow" id="cursorGlow"></div>
 
+    <!-- Floating Food Order Cart Icon -->
+    <div class="cart-floating-btn" onclick="toggleCartDrawer()">
+        🛒 <span>Food Cart</span>
+        <span class="cart-badge" id="cartBadgeCount">0</span>
+    </div>
+
+    <!-- Food Order Cart Drawer Side Window -->
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>Your Food Order</h3>
+            <button class="close-cart-btn" onclick="toggleCartDrawer()">&times;</button>
+        </div>
+
+        <div class="cart-items-list" id="cartItemsList">
+            <p style="color: var(--text-sub); text-align: center; margin-top: 50px;">Your cart is empty.</p>
+        </div>
+
+        <div class="cart-footer">
+            <div class="cart-total-text">
+                <span>Total Amount:</span>
+                <span style="color: var(--gold-bright);" id="cartTotalText">₹0</span>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label>Guest Name *</label>
+                <input type="text" id="foodGuestName" placeholder="Your Full Name">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label>Phone Number *</label>
+                <input type="tel" id="foodGuestPhone" placeholder="Mobile Number">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 18px;">
+                <label>Service Type *</label>
+                <select id="foodOrderType">
+                    <option value="Room Service / Table Dining">Room Service / Table Dining</option>
+                    <option value="Takeaway / Parcel">Takeaway / Parcel</option>
+                </select>
+            </div>
+
+            <button class="submit-btn" onclick="checkoutFoodOrder()">Place Food Order & Pay</button>
+        </div>
+    </div>
+
     <!-- Header Navigation -->
     <header>
         <div class="brand-logo">LUXURY GUJARAT HOTELS</div>
@@ -679,7 +884,7 @@
                 <li><a href="#sayaji">Sayaji</a></li>
                 <li><a href="#taj">Taj Hotel</a></li>
                 <li><a href="#khirasara">Khirasara Palace</a></li>
-                <li><a href="#booking-section" class="book-nav-btn">Reserve Now</a></li>
+                <li><a href="#booking-section" class="book-nav-btn">Reserve Room</a></li>
             </ul>
         </nav>
     </header>
@@ -781,7 +986,7 @@
             </div>
         </div>
 
-        <!-- Food Menu with Cold Drinks included in Breakfast, Lunch & Dinner -->
+        <!-- Food Menu with Online Ordering (Add to Cart) -->
         <div id="sayaji-menu" class="sub-content" style="display:none;">
             <div class="food-cat-tabs">
                 <button class="food-cat-btn active" onclick="filterFoodCat('sayaji', 'breakfast', this)">Breakfast
@@ -794,7 +999,7 @@
                     Chinese</button>
             </div>
 
-            <!-- Breakfast with Cold Drinks -->
+            <!-- Breakfast with Add To Cart -->
             <div id="sayaji-breakfast" class="menu-container food-content">
                 <h3 class="menu-section-title">Breakfast Menu & Chilled Beverages</h3>
                 <div class="menu-grid">
@@ -803,75 +1008,84 @@
                             <h4>Cold Coffee with Vanilla Scoop</h4>
                             <p>Blended Espresso topped with Cream</p>
                         </div>
-                        <div class="menu-item-price">₹220</div>
+                        <div class="menu-action"><span class="menu-item-price">₹220</span><button class="add-cart-btn"
+                                onclick="addToCart('Cold Coffee with Vanilla Scoop', 220)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Fresh Orange / Watermelon Juice</h4>
                             <p>100% Organic Fresh Pressed Juice</p>
                         </div>
-                        <div class="menu-item-price">₹180</div>
+                        <div class="menu-action"><span class="menu-item-price">₹180</span><button class="add-cart-btn"
+                                onclick="addToCart('Fresh Orange Juice', 180)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Chilled Chocolate Milkshake</h4>
                             <p>Rich Belgian Chocolate Milkshake</p>
                         </div>
-                        <div class="menu-item-price">₹200</div>
+                        <div class="menu-action"><span class="menu-item-price">₹200</span><button class="add-cart-btn"
+                                onclick="addToCart('Chocolate Milkshake', 200)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Puri Bhaji / Stuffed Paratha</h4>
                             <p>Served with Curd and Pickle</p>
                         </div>
-                        <div class="menu-item-price">₹250</div>
+                        <div class="menu-action"><span class="menu-item-price">₹250</span><button class="add-cart-btn"
+                                onclick="addToCart('Puri Bhaji / Paratha', 250)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>South Indian Masala Dosa</h4>
                             <p>Served with Coconut Chutney & Sambhar</p>
                         </div>
-                        <div class="menu-item-price">₹220</div>
+                        <div class="menu-action"><span class="menu-item-price">₹220</span><button class="add-cart-btn"
+                                onclick="addToCart('Masala Dosa', 220)">+ Add</button></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Lunch with Cold Drinks -->
+            <!-- Lunch with Add To Cart -->
             <div id="sayaji-lunch" class="menu-container food-content" style="display:none;">
                 <h3 class="menu-section-title">Lunch Items & Soft Drinks</h3>
                 <div class="menu-grid">
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Chilled Aerated Soft Drinks</h4>
-                            <p>Coca Cola, Sprite, Thums Up, Fanta (Can)</p>
+                            <p>Coca Cola, Sprite, Thums Up, Fanta</p>
                         </div>
-                        <div class="menu-item-price">₹90</div>
+                        <div class="menu-action"><span class="menu-item-price">₹90</span><button class="add-cart-btn"
+                                onclick="addToCart('Chilled Soft Drink', 90)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
-                            <h4>Fresh Mint Lime Soda (Sweet/Salt)</h4>
+                            <h4>Fresh Mint Lime Soda</h4>
                             <p>Refreshing Chilled Lemon Soda</p>
                         </div>
-                        <div class="menu-item-price">₹140</div>
+                        <div class="menu-action"><span class="menu-item-price">₹140</span><button class="add-cart-btn"
+                                onclick="addToCart('Mint Lime Soda', 140)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
-                            <h4>Paneer Butter Masala + Butter Naan</h4>
+                            <h4>Paneer Butter Masala + Naan</h4>
                             <p>Classic North Indian Combo</p>
                         </div>
-                        <div class="menu-item-price">₹450</div>
+                        <div class="menu-action"><span class="menu-item-price">₹450</span><button class="add-cart-btn"
+                                onclick="addToCart('Paneer Butter Masala Combo', 450)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Gujarati Executive Lunch Thali</h4>
                             <p>Complete Authentic Gujarati Meal</p>
                         </div>
-                        <div class="menu-item-price">₹480</div>
+                        <div class="menu-action"><span class="menu-item-price">₹480</span><button class="add-cart-btn"
+                                onclick="addToCart('Gujarati Lunch Thali', 480)">+ Add</button></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Dinner with Cold Drinks -->
+            <!-- Dinner with Add To Cart -->
             <div id="sayaji-dinner" class="menu-container food-content" style="display:none;">
                 <h3 class="menu-section-title">Dinner & Signature Cold Drinks</h3>
                 <div class="menu-grid">
@@ -880,28 +1094,24 @@
                             <h4>Blue Lagoon Cold Mocktail</h4>
                             <p>Blue Curacao Syrup, Lemon Spritzer & Soda</p>
                         </div>
-                        <div class="menu-item-price">₹240</div>
+                        <div class="menu-action"><span class="menu-item-price">₹240</span><button class="add-cart-btn"
+                                onclick="addToCart('Blue Lagoon Mocktail', 240)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Classic Chilled Mojito</h4>
                             <p>Crushed Mint, Lime Juice, Brown Sugar & Soda</p>
                         </div>
-                        <div class="menu-item-price">₹220</div>
+                        <div class="menu-action"><span class="menu-item-price">₹220</span><button class="add-cart-btn"
+                                onclick="addToCart('Classic Chilled Mojito', 220)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Kaju Butter Masala + Garlic Naan</h4>
                             <p>Rich Cashew Curry with Garlic Bread</p>
                         </div>
-                        <div class="menu-item-price">₹520</div>
-                    </div>
-                    <div class="menu-item">
-                        <div class="menu-item-info">
-                            <h4>Sev Tameta Sabji & Ringan Olo</h4>
-                            <p>Kathiawadi Special Delicacy</p>
-                        </div>
-                        <div class="menu-item-price">₹380</div>
+                        <div class="menu-action"><span class="menu-item-price">₹520</span><button class="add-cart-btn"
+                                onclick="addToCart('Kaju Butter Masala + Naan', 520)">+ Add</button></div>
                     </div>
                 </div>
             </div>
@@ -914,21 +1124,16 @@
                             <h4>Exotic Veg Supreme Pizza</h4>
                             <p>Bell Peppers, Olives, Mozzarella Cheese</p>
                         </div>
-                        <div class="menu-item-price">₹480</div>
+                        <div class="menu-action"><span class="menu-item-price">₹480</span><button class="add-cart-btn"
+                                onclick="addToCart('Veg Supreme Pizza', 480)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Creamy Alfredo Pasta</h4>
                             <p>Penne Pasta in Rich White Cheese Sauce</p>
                         </div>
-                        <div class="menu-item-price">₹420</div>
-                    </div>
-                    <div class="menu-item">
-                        <div class="menu-item-info">
-                            <h4>Dry Veg Manchurian & Hakka Noodles</h4>
-                            <p>Indo-Chinese Combination</p>
-                        </div>
-                        <div class="menu-item-price">₹450</div>
+                        <div class="menu-action"><span class="menu-item-price">₹420</span><button class="add-cart-btn"
+                                onclick="addToCart('Creamy Alfredo Pasta', 420)">+ Add</button></div>
                     </div>
                 </div>
             </div>
@@ -963,18 +1168,6 @@
                             Room</button>
                     </div>
                 </div>
-                <div class="card-4d">
-                    <div class="card-img"
-                        style="background-image: url('https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=800&q=80');">
-                    </div>
-                    <div class="card-body">
-                        <h3>Taj Grand Palace Suite</h3>
-                        <p>Master Suite, Private Spa & Jacuzzi, 24/7 Personal Butler.</p>
-                        <div class="price-tag">₹28,000 / Night</div>
-                        <button class="card-btn" onclick="selectBooking('Taj Hotel', 'Taj Grand Palace Suite')">Book
-                            Suite</button>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -992,72 +1185,36 @@
                             onclick="selectBooking('Taj Hotel', 'The Crystal Imperial Ballroom')">Book Ballroom</button>
                     </div>
                 </div>
-                <div class="card-4d">
-                    <div class="card-img"
-                        style="background-image: url('https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80');">
-                    </div>
-                    <div class="card-body">
-                        <h3>Taj Poolside Royal Lawn</h3>
-                        <p>Capacity: 500 Guests | Open-air Swimming Pool Terrace Party Venue.</p>
-                        <div class="price-tag">₹1,10,000 / Event</div>
-                        <button class="card-btn" onclick="selectBooking('Taj Hotel', 'Taj Poolside Royal Lawn')">Book
-                            Lawn</button>
-                    </div>
-                </div>
             </div>
         </div>
 
         <div id="taj-menu" class="sub-content" style="display:none;">
-            <div class="food-cat-tabs">
-                <button class="food-cat-btn active" onclick="filterFoodCat('taj', 'beverages', this)">Breakfast, Cold
-                    Drinks & Beverages</button>
-                <button class="food-cat-btn" onclick="filterFoodCat('taj', 'mains', this)">Lunch & Dinner Royal
-                    Curries</button>
-            </div>
-
-            <div id="taj-beverages" class="menu-container food-content">
-                <h3 class="menu-section-title">Taj Signature Cold Drinks & Refreshments</h3>
+            <div class="menu-container">
+                <h3 class="menu-section-title">Taj Signature Cold Drinks & Imperial Menu</h3>
                 <div class="menu-grid">
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Royal Saffron Sparkler Cold Drink</h4>
                             <p>Saffron infused Lemonade with Sparkling Water</p>
                         </div>
-                        <div class="menu-item-price">₹350</div>
+                        <div class="menu-action"><span class="menu-item-price">₹350</span><button class="add-cart-btn"
+                                onclick="addToCart('Royal Saffron Sparkler', 350)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Passion Fruit Cooler</h4>
                             <p>Fresh Passion Fruit Pulp, Mint & Ginger Ale</p>
                         </div>
-                        <div class="menu-item-price">₹380</div>
+                        <div class="menu-action"><span class="menu-item-price">₹380</span><button class="add-cart-btn"
+                                onclick="addToCart('Passion Fruit Cooler', 380)">+ Add</button></div>
                     </div>
-                    <div class="menu-item">
-                        <div class="menu-item-info">
-                            <h4>Iced Mocha Float Coffee</h4>
-                            <p>Espresso, Chocolate Ganache & Vanilla Scoop</p>
-                        </div>
-                        <div class="menu-item-price">₹320</div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="taj-mains" class="menu-container food-content" style="display:none;">
-                <h3 class="menu-section-title">Imperial North & West Indian Curries</h3>
-                <div class="menu-grid">
                     <div class="menu-item">
                         <div class="menu-item-info">
                             <h4>Taj Imperial Paneer Lababdar</h4>
                             <p>Paneer Cubes in Rich Tomato Onion Gravy</p>
                         </div>
-                        <div class="menu-item-price">₹520</div>
-                    </div>
-                    <div class="menu-item">
-                        <div class="menu-item-info">
-                            <h4>Dal Makhani Taj Signature</h4>
-                            <p>Slow-cooked Lentils with Butter & Cream</p>
-                        </div>
-                        <div class="menu-item-price">₹480</div>
+                        <div class="menu-action"><span class="menu-item-price">₹520</span><button class="add-cart-btn"
+                                onclick="addToCart('Taj Paneer Lababdar', 520)">+ Add</button></div>
                     </div>
                 </div>
             </div>
@@ -1094,19 +1251,6 @@
                             onclick="selectBooking('Khirasara Palace', 'Suryavanshi Royal Suite')">Book Suite</button>
                     </div>
                 </div>
-                <div class="card-4d">
-                    <div class="card-img"
-                        style="background-image: url('https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80');">
-                    </div>
-                    <div class="card-body">
-                        <h3>Maharani Heritage Chamber</h3>
-                        <p>Vintage Antique Furniture, Royal Bath Tub, Courtyard Garden View.</p>
-                        <div class="price-tag">₹18,500 / Night</div>
-                        <button class="card-btn"
-                            onclick="selectBooking('Khirasara Palace', 'Maharani Heritage Chamber')">Book
-                            Chamber</button>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -1134,47 +1278,34 @@
                 <div class="menu-grid">
                     <div class="menu-item">
                         <div class="menu-item-info">
-                            <h4>Rajwadi Cold Chaas (Masala Butter Milk)</h4>
+                            <h4>Rajwadi Cold Chaas</h4>
                             <p>Chilled Traditional Yoghurt Drink with Roasted Cumin</p>
                         </div>
-                        <div class="menu-item-price">₹120</div>
+                        <div class="menu-action"><span class="menu-item-price">₹120</span><button class="add-cart-btn"
+                                onclick="addToCart('Rajwadi Cold Chaas', 120)">+ Add</button></div>
                     </div>
                     <div class="menu-item">
                         <div class="menu-item-info">
-                            <h4>Cold Rose Sherbet / Gulab Jal Syrup</h4>
+                            <h4>Cold Rose Sherbet</h4>
                             <p>Royal Heritage Chilled Welcome Drink</p>
                         </div>
-                        <div class="menu-item-price">₹150</div>
-                    </div>
-                    <div class="menu-item">
-                        <div class="menu-item-info">
-                            <h4>Baajra No Rotlo with White Butter</h4>
-                            <p>Traditional Pearl Millet Flatbread</p>
-                        </div>
-                        <div class="menu-item-price">₹90</div>
-                    </div>
-                    <div class="menu-item">
-                        <div class="menu-item-info">
-                            <h4>Authentic Gujarati Bhindi Sambhariya</h4>
-                            <p>Stuffed Okra Curry in Traditional Spices</p>
-                        </div>
-                        <div class="menu-item-price">₹320</div>
+                        <div class="menu-action"><span class="menu-item-price">₹150</span><button class="add-cart-btn"
+                                onclick="addToCart('Cold Rose Sherbet', 150)">+ Add</button></div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- BOOKING SECTION (NAME AND PHONE ON TOP) -->
+    <!-- BOOKING SECTION (ROOMS & HALLS) -->
     <section class="booking-section" id="booking-section">
         <div class="booking-container">
             <h2
                 style="color: var(--gold); text-align: center; margin-bottom: 35px; font-family: 'Cinzel', serif; font-size: 34px; text-shadow: 0 0 15px var(--glow);">
-                Reserve Your Experience</h2>
+                Reserve Room or Hall</h2>
 
             <form id="bookingForm" onsubmit="handleBookingSubmit(event)">
 
-                <!-- NAME AND PHONE NUMBER ON TOP -->
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Full Name *</label>
@@ -1207,7 +1338,6 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Check-in / Event Date (Calendar) *</label>
-                        <!-- CALENDAR PICKER WITH MIN DATE TODAY -->
                         <input type="date" id="checkInDate" required>
                     </div>
                     <div class="form-group">
@@ -1221,7 +1351,7 @@
                     Estimated Amount: <span id="totalAmount">₹0</span>
                 </div>
 
-                <button type="submit" class="submit-btn">Confirm & Pay via QR Code</button>
+                <button type="submit" class="submit-btn">Confirm Room & Pay via QR Code</button>
             </form>
         </div>
     </section>
@@ -1229,7 +1359,7 @@
     <!-- PAYMENT MODAL WITH DYNAMIC QR CODE -->
     <div class="modal-overlay" id="confirmationModal">
         <div class="modal-card">
-            <h3>Reservation Summary</h3>
+            <h3 id="modalTitle">Reservation Summary</h3>
             <p id="bookingDetailsText" style="margin-top: 15px; color: #ddd; font-size: 16px; line-height: 1.6;"></p>
 
             <div style="margin-top: 20px;">
@@ -1248,7 +1378,7 @@
         <p>&copy; 2026 Luxury Hotels Gujarat. All Rights Reserved.</p>
     </footer>
 
-    <!-- 4D & INTERACTIVE JAVASCRIPT -->
+    <!-- 4D, CART & INTERACTIVE JAVASCRIPT -->
     <script>
         // 1. Interactive Canvas Gold Dust Particles (4D Background)
         const canvas = document.getElementById('particle-canvas');
@@ -1334,7 +1464,117 @@
         dateInput.min = today;
         dateInput.value = today;
 
-        // Hotel & Room Data
+        // --- FOOD CART SYSTEM JAVASCRIPT ---
+        let cart = [];
+
+        function toggleCartDrawer() {
+            document.getElementById('cartDrawer').classList.toggle('open');
+        }
+
+        function addToCart(itemName, price) {
+            const existingItem = cart.find(item => item.name === itemName);
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ name: itemName, price: price, qty: 1 });
+            }
+            updateCartUI();
+            document.getElementById('cartDrawer').classList.add('open');
+        }
+
+        function changeQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const listContainer = document.getElementById('cartItemsList');
+            const badge = document.getElementById('cartBadgeCount');
+            const totalText = document.getElementById('cartTotalText');
+
+            if (cart.length === 0) {
+                listContainer.innerHTML = `<p style="color: var(--text-sub); text-align: center; margin-top: 50px;">Your cart is empty.</p>`;
+                badge.innerText = '0';
+                totalText.innerText = '₹0';
+                return;
+            }
+
+            let html = '';
+            let totalAmount = 0;
+            let totalItems = 0;
+
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.qty;
+                totalAmount += itemTotal;
+                totalItems += item.qty;
+
+                html += `
+                    <div class="cart-item-row">
+                        <div>
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">₹${item.price} x ${item.qty} = ₹${itemTotal}</div>
+                        </div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+                            <span style="font-weight:bold;">${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            listContainer.innerHTML = html;
+            badge.innerText = totalItems;
+            totalText.innerText = '₹' + totalAmount.toLocaleString('en-IN');
+        }
+
+        function checkoutFoodOrder() {
+            if (cart.length === 0) {
+                alert("તમારું કાર્ટ ખાલી છે. કૃપા કરીને મેનૂમાંથી વાનગીઓ ઉમેરો!");
+                return;
+            }
+
+            const name = document.getElementById('foodGuestName').value.trim();
+            const phone = document.getElementById('foodGuestPhone').value.trim();
+            const orderType = document.getElementById('foodOrderType').value;
+
+            if (!name || !phone) {
+                alert("કૃપા કરીને તમારું નામ અને ફોન નંબર દાખલ કરો.");
+                return;
+            }
+
+            let totalAmount = 0;
+            let itemsSummary = cart.map(i => {
+                totalAmount += (i.price * i.qty);
+                return `${i.name} (${i.qty})`;
+            }).join(', ');
+
+            document.getElementById('modalTitle').innerText = "Food Order Summary";
+            document.getElementById('bookingDetailsText').innerHTML = `
+                Guest Name: <strong>${name}</strong> (${phone})<br>
+                Items: <strong>${itemsSummary}</strong><br>
+                Service: <strong>${orderType}</strong><br>
+                Total Amount: <span style="color:var(--gold-bright); font-weight:bold; font-size:22px;">₹${totalAmount.toLocaleString('en-IN')}</span>
+            `;
+
+            // Dynamic UPI QR Code Generation
+            const upiID = "8460599684@ybl";
+            const upiUrl = `upi://pay?pa=${upiID}&pn=LuxuryHotelsDining&am=${totalAmount}&cu=INR`;
+            const qrApi = `https://quickchart.io/qr?text=${encodeURIComponent(upiUrl)}&size=200`;
+
+            document.getElementById('qrImage').src = qrApi;
+            document.getElementById('cartDrawer').classList.remove('open');
+            document.getElementById('confirmationModal').style.display = 'flex';
+
+            // Clear Cart after checkout
+            cart = [];
+            updateCartUI();
+        }
+
+        // --- HOTEL & ROOM BOOKING DATA ---
         const hotelData = {
             "Sayaji Hotel": [
                 { name: "Executive Deluxe Room", price: 4500, type: "Room" },
@@ -1451,6 +1691,7 @@
             const rawTotal = calculateTotal();
             const selectedDate = document.getElementById('checkInDate').value;
 
+            document.getElementById('modalTitle').innerText = "Room Reservation Summary";
             document.getElementById('bookingDetailsText').innerHTML = `
                 Reservation Confirmed for <strong>${item}</strong> at <strong>${hotel}</strong>.<br>
                 Date: <strong>${selectedDate}</strong><br>
@@ -1473,9 +1714,3 @@
 </body>
 
 </html>
-
-
-with open("index.html", "w", encoding="utf-8") as f:
-f.write(html_content)
-
-print("Updated file index.html with English language and full Breakfast, Lunch, Dinner menus created successfully.")
